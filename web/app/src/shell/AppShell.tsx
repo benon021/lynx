@@ -65,19 +65,7 @@ export function AppShell() {
   const fullScreen = useUi((s) => s.fullScreen);
 
   let banner = null;
-  if (mobile) {
-    banner = (
-      <Banner
-        title="Lynx is better in the app."
-        detail="Phone browsers can’t run the Lynx extension. The Android app has everything."
-        action={
-          <a className={bannerButtonClass} href={config.androidAppUrl} target="_blank" rel="noreferrer">
-            Get the App
-          </a>
-        }
-      />
-    );
-  } else if (extension.state === 'missing' && !bannerDismissed) {
+  if (!mobile && extension.state === 'missing' && !bannerDismissed) {
     banner = (
       <Banner
         title="Play YouTube Music with the Lynx extension."
