@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +36,11 @@ jobs:
           name: lynx-debug-apk
           path: app/build/outputs/apk/prod/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish to Latest Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Lynx Latest APK
+          files: app/build/outputs/apk/prod/debug/*.apk
+          prerelease: true
