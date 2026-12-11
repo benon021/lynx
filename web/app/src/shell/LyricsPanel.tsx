@@ -119,9 +119,9 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
     el.ttml = ttml;
     el.interpolate = true;
     el.autoScroll = true;
-    el.highlightColor = '#ffffff';
+    el.highlightColor = '#fa233b';
     el.fontFamily = LYRIC_FONT;
-    el.className = 'block min-h-0 flex-1 overflow-hidden [--am-lyrics-highlight-color:#fff]';
+    el.className = 'block min-h-0 flex-1 overflow-hidden [--am-lyrics-highlight-color:#fa233b]';
     el.toggleAttribute('data-full', full);
     const onLineClick = (event: Event) => {
       const timestamp = (event as CustomEvent<{ timestamp: number }>).detail?.timestamp;
