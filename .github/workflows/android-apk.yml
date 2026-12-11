@@ -4,12 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - '.github/workflows/android-apk.yml'
 
 jobs:
   build:
@@ -23,16 +17,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Prepare Gradle
+        run: |
+          chmod +x gradlew
+          touch local.properties
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew :app:assembleProdDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: lynx-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/prod/debug/*.apk
           if-no-files-found: error
