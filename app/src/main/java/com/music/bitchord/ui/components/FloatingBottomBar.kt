@@ -76,13 +76,13 @@ data class BottomTab(
  * Shared with [GlassNavBar], which is meant to measure the same as this bar
  * rather than merely near it.
  */
-internal val PILL_INSET = 4.dp
+internal val PILL_INSET = 3.dp
 
 /**
  * The tab bar's margin at either side of the screen: Apple's is 19pt, wider
  * than the page's own [BAR_GUTTER].
  */
-internal val NAV_BAR_GUTTER = 19.dp
+internal val NAV_BAR_GUTTER = 24.dp
 
 /**
  * How far above [floatingBarInsets] the bar sits: on a gesture inset of 15dp
@@ -115,7 +115,7 @@ private val GESTURE_BAR_FLOOR = 15.dp
  * numbers are a pair: change one and the bar's height moves unless the other
  * moves against it.
  */
-internal val TAB_VERTICAL_PADDING = 6.5.dp
+internal val TAB_VERTICAL_PADDING = 4.dp
 
 /** The gap between a tab's glyph and its label, in both bars. */
 internal val TAB_ICON_LABEL_GAP = 1.dp
@@ -125,12 +125,12 @@ internal val TAB_ICON_LABEL_GAP = 1.dp
  * larger share of it than these had at 25dp in 70; at 28 they come out at
  * Apple's sizes, and with the padding above the bar is 62dp.
  */
-internal val TAB_ICON_SIZE = 28.dp
+internal val TAB_ICON_SIZE = 22.dp
 
 /** A tab's label: Apple's 10pt, letter-spaced as SF Pro Text sets it. */
 @Composable
 internal fun tabLabelStyle(): TextStyle =
-    MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.5.sp)
+    MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.4.sp)
 
 /**
  * The spring the selection indicator and the tab glyphs both travel on.

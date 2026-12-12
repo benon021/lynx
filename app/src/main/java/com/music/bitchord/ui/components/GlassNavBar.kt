@@ -484,15 +484,15 @@ private fun GlassNowPlaying(
 }
 
 /** The collapsed row's margin at either side of the screen, and its items' spacing. */
-private val INLINE_GUTTER = 28.dp
-private val INLINE_SPACING = 14.dp
+private val INLINE_GUTTER = 32.dp
+private val INLINE_SPACING = 10.dp
 
 /**
  * Half the difference between the expanded tab row, 62dp, and the collapsed
  * one, 48 — a 28dp glyph in 10dp of padding — so the one folds onto the
  * other's centre line.
  */
-private val INLINE_LIFT = 7.dp
+private val INLINE_LIFT = 5.dp
 
 /**
  * The accessory's type, measured off Apple's, collapsed and expanded alike:
@@ -513,8 +513,8 @@ private val ACCESSORY_ARTIST_SIZE = 12.sp
 private val ACCESSORY_ARTIST_TRACKING = 0.35.sp
 
 /** The accessory's artwork, about Apple's 30pt at both densities, and its corner. */
-private val ACCESSORY_ART_SIZE = 30.4.dp
+private val ACCESSORY_ART_SIZE = 26.dp
 private val ACCESSORY_ART_CORNER = 5.7.dp
 
 /** The expanded play glyph: its triangle about Apple's 15pt tall. */
-private val EXPANDED_GLYPH_SIZE = 29.dp
+private val EXPANDED_GLYPH_SIZE = 24.dp
