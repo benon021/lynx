@@ -1,6 +1,8 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ArrowDownCircle, Loader2 } from 'lucide-react';
+import { ArrowDownCircle, LayoutGrid, List, Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
 import type { ArtistRef, Track } from '@/data/music/types';
@@ -11,6 +13,14 @@ import { ExplicitBadge } from './ExplicitBadge';
 import { albumHref, artistHref, formatDuration } from './links';
 import { playList, playTrack, type ListContext } from './play';
 import { TrackMenu } from './TrackMenu';
+import { FavoriteButton } from './FavoriteButton';
+
+const useTrackViewMode = create<{ mode: 'list' | 'grid'; setMode: (m: 'list' | 'grid') => void }>()(
+  persist(
+    (set) => ({ mode: 'list', setMode: (mode) => set({ mode }) }),
+    { name: 'bitchord:track-view-mode', version: 1 },
+  ),
+);
 
 type Variant = 'album' | 'playlist';
 
@@ -257,10 +267,93 @@ export function TrackList({ tracks, variant, fallbackArtwork, fallbackArtists, o
     if (virtual ? last && last.index >= tracks.length - 20 : true) onNearEnd();
   }, [last?.index, tracks.length, virtual, onNearEnd]);
 
+  const mode = useTrackViewMode((s) => s.mode);
+  const setMode = useTrackViewMode((s) => s.setMode);
+
   return (
     <div className="mx-(--body-gutter) type-callout text-secondary" data-variant={variant} role="table" aria-label="Songs">
-      {variant === 'playlist' && <Header />}
-      <div ref={container}>
+      <div className="mb-2.5 flex justify-end">
+        <div className="inline-flex rounded-pill bg-quinary p-0.5">
+          <button
+            type="button"
+            aria-label="List view"
+            onClick={() => setMode('list')}
+            className={`grid size-7 place-items-center rounded-full transition-colors ${
+              mode === 'list' ? 'bg-key-bg text-white' : 'text-secondary hover:text-primary'
+            }`}
+          >
+            <List size={14} />
+          </button>
+          <button
+            type="button"
+            aria-label="Grid view"
+            onClick={() => setMode('grid')}
+            className={`grid size-7 place-items-center rounded-full transition-colors ${
+              mode === 'grid' ? 'bg-key-bg text-white' : 'text-secondary hover:text-primary'
+            }`}
+          >
+            <LayoutGrid size={14} />
+          </button>
+        </div>
+      </div>
+      {mode === 'grid' ? (
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {tracks.map((track, i) => {
+            const art = track.thumbnail ?? fallbackArtwork ?? null;
+            const artists = track.artists.length ? track.artists : (fallbackArtists ?? []);
+            const artistText = artists.map((a) => a.name).join(', ');
+            return (
+              <li
+                key={`${track.videoId}-${i}`}
+                className="group/card flex flex-col overflow-hidden rounded-[16px] bg-quinary p-2.5 transition-colors hover:bg-quaternary/60"
+              >
+                <div className="relative aspect-square w-full overflow-hidden rounded-[12px] bg-page">
+                  <Artwork src={art} displayWidth={300} radius="12px" />
+                  <button
+                    type="button"
+                    onClick={() => playRow(i)}
+                    aria-label={`Play ${track.title}`}
+                    className="absolute inset-0 grid place-items-center bg-black/25 text-white transition-opacity hover:bg-black/40"
+                  >
+                    <span className="grid size-11 place-items-center rounded-full bg-black/55 backdrop-blur-sm">
+                      <PlayIcon size={20} />
+                    </span>
+                  </button>
+                </div>
+                <div className="mt-2.5 min-w-0 flex-1">
+                  <p className="truncate type-body-emphasized text-primary">{track.title}</p>
+                  {artistText && <p className="truncate type-callout text-secondary">{artistText}</p>}
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => playRow(i)}
+                    className="rounded-pill bg-quaternary px-2.5 py-1 type-footnote text-primary hover:bg-key-bg hover:text-white"
+                  >
+                    Lynx
+                  </button>
+                  <div className="flex items-center gap-0.5">
+                    <FavoriteButton
+                      videoId={track.videoId}
+                      className="grid size-7 place-items-center rounded-full text-secondary hover:bg-quaternary hover:text-key"
+                      size={14}
+                    />
+                    <TrackMenu
+                      track={track}
+                      fallbackArtwork={fallbackArtwork}
+                      fallbackArtists={fallbackArtists}
+                      className="grid size-7 place-items-center rounded-full text-secondary hover:bg-quaternary hover:text-primary"
+                    />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <>
+          {variant === 'playlist' && <Header />}
+          <div ref={container}>
         {virtual ? (
           <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
             {items.map((item) => (
@@ -298,7 +391,9 @@ export function TrackList({ tracks, variant, fallbackArtwork, fallbackArtists, o
             />
           ))
         )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

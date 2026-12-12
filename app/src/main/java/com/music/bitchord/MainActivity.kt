@@ -69,6 +69,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -250,6 +251,7 @@ import com.music.bitchord.playback.rememberPlayerState
 import com.music.bitchord.playback.setQueueDragActive
 import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.SearchSource
+import com.music.bitchord.ui.screens.IdentifyMusicScreen
 import com.music.bitchord.ui.components.BottomFadeScrim
 import com.music.bitchord.ui.components.TopFadeBlur
 import com.music.bitchord.ui.components.FloatingBarsTapGuard
@@ -3073,6 +3075,24 @@ private fun BitChordApp(
                                 onCleared = { navigator.pop() },
                                 contentPadding = listPadding,
                             )
+                        } else if (pageRoute == AppRoute.Identify) {
+                            IdentifyMusicScreen(
+                                contentPadding = listPadding,
+                                onPausePlayback = { controller?.pause() },
+                                onPlaySong = { song ->
+                                    playFrom(
+                                        listOf(song),
+                                        0,
+                                        QueueSource("Identify Music", PlaybackSourceType.SEARCH),
+                                    )
+                                },
+                                onOpenSongMenu = { song -> openSongMenu(song) },
+                                onSearchInLynx = { query ->
+                                    navigator.clear()
+                                    selectedTab = TAB_SEARCH
+                                    viewModel.searchFor(query)
+                                },
+                            )
                         } else if (pageRoute == AppRoute.WearOs) {
                             WearOsScreen(contentPadding = listPadding)
                         } else if (pageRoute == AppRoute.ListenTogether) {
@@ -3787,6 +3807,7 @@ private fun BitChordApp(
                     title = when (route) {
                         AppRoute.Spotify -> stringResource(R.string.spotify)
                         AppRoute.Downloads -> stringResource(R.string.downloads)
+                        AppRoute.Identify -> "Identify Music"
                         AppRoute.Discord -> "Discord"
                         AppRoute.History -> stringResource(R.string.history)
                         is AppRoute.LibraryShowAll -> route.shelf.title
@@ -4109,6 +4130,15 @@ private fun BitChordApp(
                             // [TopBarDownloadButton], which decides that for
                             // itself rather than being told. Not on the page it
                             // opens, where it would only lead back to itself.
+                            if (route != AppRoute.Identify) {
+                                IconButton(onClick = { navigator.push(AppRoute.Identify) }) {
+                                    Icon(
+                                        Icons.Rounded.GraphicEq,
+                                        contentDescription = "Identify Music",
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                            }
                             if (route != AppRoute.Downloads) {
                                 TopBarDownloadButton(onClick = { navigator.push(AppRoute.Downloads) })
                             }

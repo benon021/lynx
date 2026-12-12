@@ -56,31 +56,55 @@ const topText = 'flex min-w-0 flex-col gap-0.5';
 function TopResult({ item }: { item: MusicItem }) {
   const href = hrefFor(item);
   const playable = item.kind === 'song' || item.kind === 'video';
+  const artistLine = item.kind === 'artist' ? null : item.artists.map((a) => a.name).join(', ');
+  const kind = KIND_LABEL[item.kind] || 'Music';
+
   const body = (
-    <>
-      <div className="w-[90px]">
-        <Artwork src={item.thumbnail} displayWidth={90} radius={item.kind === 'artist' ? '50%' : 'var(--radius-artwork-small)'} />
-      </div>
-      <div className={playable ? `${topText} pr-9` : topText}>
-        <span className="line-clamp-2 type-title-3">{item.title}</span>
-        <span className="truncate type-callout text-secondary">
-          {[KIND_LABEL[item.kind], item.kind === 'artist' ? null : item.artists.map((a) => a.name).join(', ')].filter(Boolean).join(' · ')}
+    <div className="relative flex w-full items-center justify-between gap-4 overflow-hidden p-4 text-left">
+      {item.thumbnail && (
+        <div
+          className="pointer-events-none absolute inset-0 scale-125 opacity-85 blur-[30px] saturate-180 brightness-65"
+          aria-hidden="true"
+        >
+          <Artwork src={item.thumbnail} displayWidth={120} radius="0px" />
+        </div>
+      )}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/15" />
+
+      <div className="relative z-1 flex min-w-0 flex-1 flex-col justify-between self-stretch">
+        <div className="min-w-0">
+          <span className="line-clamp-2 type-title-3-emphasized text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+            {item.title}
+          </span>
+          {artistLine && (
+            <span className="mt-1 block truncate type-callout text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+              {artistLine}
+            </span>
+          )}
+        </div>
+        <span className="mt-3 self-start rounded-pill bg-white/18 px-3 py-1 type-[600_10px/12px] tracking-wider text-white uppercase backdrop-blur-md">
+          {kind}
         </span>
       </div>
-    </>
+
+      <div className="relative z-1 w-[120px] shrink-0 overflow-hidden shadow-[0_8px_20px_rgba(0,0,0,0.35)]" style={{ borderRadius: item.kind === 'artist' ? '50%' : '14px' }}>
+        <Artwork src={item.thumbnail} displayWidth={120} radius={item.kind === 'artist' ? '50%' : '14px'} />
+      </div>
+    </div>
   );
+
   return (
-    <div className={topCard}>
+    <div className="group relative overflow-hidden rounded-[22px] bg-quinary transition-transform duration-200 hover:scale-[1.015]">
       {href ? (
-        <PrefetchLink to={href} className={top}>
+        <PrefetchLink to={href} className="block w-full">
           {body}
         </PrefetchLink>
       ) : (
-        <button className={top} onClick={() => playTrack(item)}>
+        <button className="block w-full" onClick={() => playTrack(item)}>
           {body}
         </button>
       )}
-      {playable && <TrackMenu track={toTrack(item)} className={topMenu} />}
+      {playable && <TrackMenu track={toTrack(item)} className={`${topMenu} z-2 text-white`} />}
     </div>
   );
 }

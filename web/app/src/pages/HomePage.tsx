@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { PageHeader } from '@/components/PageHeader';
+import { NowPlayingWidget } from '@/components/music/NowPlayingWidget';
 import { Shelves, TrackShelf } from '@/components/music/ShelfView';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
 import { useHome, useLibrary, useYouTubeReady } from '@/data/music/queries';
@@ -49,6 +50,7 @@ export default function HomePage() {
     return (
       <>
         <PageHeader title="Home" />
+      <NowPlayingWidget />
         <NeedsExtension />
       </>
     );
@@ -58,6 +60,7 @@ export default function HomePage() {
     return (
       <>
         <PageHeader title="Home" />
+      <NowPlayingWidget />
         <LoadError error={home.error} onRetry={() => void home.refetch()} />
       </>
     );
@@ -71,6 +74,7 @@ export default function HomePage() {
   return (
     <>
       <PageHeader title="Home" />
+      <NowPlayingWidget />
       {recent.length > 0 && <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
       <Shelves shelves={shelves} />
       <div ref={sentinel} />

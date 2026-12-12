@@ -1,4 +1,4 @@
-import { ExternalLink, Mic, RotateCcw, Search, X } from 'lucide-react';
+import { ExternalLink, LayoutGrid, List, Mic, RotateCcw, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
@@ -71,6 +71,7 @@ export default function IdentifyPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showKeyBox, setShowKeyBox] = useState(false);
   const [keyDraft, setKeyDraft] = useState(apiToken);
+  const [historyView, setHistoryView] = useState<'grid' | 'list'>('grid');
 
   const controllerRef = useRef<AbortController | null>(null);
 
@@ -448,22 +449,54 @@ export default function IdentifyPage() {
 
       {/* Recently Identified — Full-width Lynx TrackList rhythm */}
       <section className="mx-(--body-gutter) pb-14" aria-label="Recently identified">
-        <div className="mb-2 flex items-baseline justify-between">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="type-title-2-emphasized text-primary">Recently Identified</h2>
-          {history.length > 0 && (
-            <button
-              className="type-callout text-secondary transition-colors hover:text-key"
-              onClick={clearHistory}
-            >
-              Clear
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {history.length > 0 && (
+              <>
+                <div className="inline-flex rounded-pill bg-quinary p-0.5">
+                  <button
+                    type="button"
+                    aria-label="Grid view"
+                    onClick={() => setHistoryView('grid')}
+                    className={`grid size-7 place-items-center rounded-full transition-colors ${
+                      historyView === 'grid' ? 'bg-key-bg text-white' : 'text-secondary hover:text-primary'
+                    }`}
+                  >
+                    <LayoutGrid size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="List view"
+                    onClick={() => setHistoryView('list')}
+                    className={`grid size-7 place-items-center rounded-full transition-colors ${
+                      historyView === 'list' ? 'bg-key-bg text-white' : 'text-secondary hover:text-primary'
+                    }`}
+                  >
+                    <List size={14} />
+                  </button>
+                </div>
+                <button
+                  className="type-callout text-secondary transition-colors hover:text-key"
+                  onClick={clearHistory}
+                >
+                  Clear
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {history.length === 0 ? (
           <p className="border-t-[0.5px] border-t-divider pt-4 type-body text-secondary">
             Songs you identify will appear here.
           </p>
+        ) : historyView === 'grid' ? (
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {history.map((entry) => (
+              <HistoryCard key={entry.id} entry={entry} onRemove={() => removeEntry(entry.id)} />
+            ))}
+          </ul>
         ) : (
           <ul className="flex flex-col">
             {history.map((entry) => (
@@ -494,7 +527,6 @@ function HistoryRow({ entry, onRemove }: { entry: RecognitionHistoryEntry; onRem
       }}
       className={`${rowBase} ${matchedTrack ? 'cursor-pointer' : ''}`}
     >
-      {/* Title + Cover */}
       <div className="flex min-w-0 items-center gap-3">
         <div className="relative size-10 shrink-0">
           <Artwork
@@ -522,11 +554,7 @@ function HistoryRow({ entry, onRemove }: { entry: RecognitionHistoryEntry; onRem
           <span className="truncate type-callout text-secondary md:hidden">{recognized.artist}</span>
         </div>
       </div>
-
-      {/* Artist */}
       <span className="truncate type-body text-secondary max-md:hidden">{recognized.artist}</span>
-
-      {/* Album */}
       <span className="truncate type-body text-secondary max-md:hidden">
         {recognized.album ? (
           albumLink ? (
@@ -540,8 +568,6 @@ function HistoryRow({ entry, onRemove }: { entry: RecognitionHistoryEntry; onRem
           '—'
         )}
       </span>
-
-      {/* Timestamp + subtle hover actions */}
       <div className="flex shrink-0 items-center gap-1.5">
         <span className="mr-1 type-footnote tabular-nums text-tertiary max-sm:hidden">
           {formatWhen(recognizedAt)}
@@ -575,6 +601,86 @@ function HistoryRow({ entry, onRemove }: { entry: RecognitionHistoryEntry; onRem
         >
           <X size={14} />
         </button>
+      </div>
+    </li>
+  );
+}
+
+function HistoryCard({ entry, onRemove }: { entry: RecognitionHistoryEntry; onRemove: () => void }) {
+  const { recognized, matchedTrack } = entry;
+  const activeVideoId = usePlayer((s) => s.nowPlaying?.videoId);
+  const playerStatus = usePlayer((s) => s.status);
+  const isCurrent = Boolean(matchedTrack && activeVideoId === matchedTrack.videoId);
+  const isPlaying = isCurrent && (playerStatus === 'playing' || playerStatus === 'buffering');
+
+  return (
+    <li className="group/card flex flex-col overflow-hidden rounded-[16px] bg-quinary p-2.5 transition-colors hover:bg-quaternary/60">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[12px] bg-page">
+        <Artwork
+          src={matchedTrack?.thumbnail ?? recognized.artworkUrl}
+          displayWidth={300}
+          radius="12px"
+        />
+        {matchedTrack && (
+          <button
+            type="button"
+            className="absolute inset-0 grid place-items-center bg-black/25 text-white transition-opacity hover:bg-black/40"
+            aria-label={isPlaying ? `Playing ${recognized.title}` : `Play ${recognized.title}`}
+            onClick={() => playTrack(matchedTrack)}
+          >
+            <span className="grid size-11 place-items-center rounded-full bg-black/55 backdrop-blur-sm">
+              {isPlaying ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+            </span>
+          </button>
+        )}
+        <button
+          type="button"
+          className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-black/50 text-white/80 opacity-0 transition-opacity group-hover/card:opacity-100 hover:bg-black/75 hover:text-white"
+          aria-label={`Remove ${recognized.title} from history`}
+          onClick={onRemove}
+        >
+          <X size={13} />
+        </button>
+      </div>
+
+      <div className="mt-2.5 min-w-0 flex-1">
+        <p className={`truncate type-body-emphasized ${isCurrent ? 'text-key' : 'text-primary'}`}>
+          {recognized.title}
+        </p>
+        <p className="truncate type-callout text-secondary">{recognized.artist}</p>
+      </div>
+
+      <div className="mt-2.5 flex items-center justify-between gap-2">
+        {matchedTrack ? (
+          <>
+            <button
+              type="button"
+              onClick={() => playTrack(matchedTrack)}
+              className="rounded-pill bg-quaternary px-2.5 py-1 type-footnote text-primary hover:bg-key-bg hover:text-white"
+            >
+              Lynx
+            </button>
+            <div className="flex items-center gap-0.5">
+              <FavoriteButton
+                videoId={matchedTrack.videoId}
+                className="grid size-7 place-items-center rounded-full text-secondary hover:bg-quaternary hover:text-key"
+                size={14}
+              />
+              <TrackMenu
+                track={matchedTrack}
+                className="grid size-7 place-items-center rounded-full text-secondary hover:bg-quaternary hover:text-primary"
+              />
+            </div>
+          </>
+        ) : (
+          <Link
+            to={searchHref(recognized)}
+            className="inline-flex items-center gap-1 rounded-pill bg-quaternary px-2.5 py-1 type-footnote text-primary hover:bg-tertiary/30"
+          >
+            <Search size={11} />
+            <span>Search</span>
+          </Link>
+        )}
       </div>
     </li>
   );
